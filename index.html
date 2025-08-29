@@ -362,6 +362,13 @@
   <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://unpkg.com/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+  (function(){
+    emailjs.init("0Wo8SIqB1DMgFgBKw"); // Replace with your Public Key
+  })();
+</script>
+  
   <script>
     // Light mode toggle
     const lightBtn = document.getElementById('lightBtn');
@@ -516,15 +523,23 @@
     yesInside.addEventListener('click', accepted);
 
     // Save plan
-    document.getElementById('savePlan').addEventListener('click', ()=>{
-      const d = document.getElementById('datePick').value;
-      const p = document.getElementById('plan').value.trim();
-      const msg = document.getElementById('planMsg');
-      if(!d){ msg.textContent = 'Pick a date first'; return; }
-      localStorage.setItem('simran_date', d);
-      localStorage.setItem('simran_plan', p);
-      msg.textContent = 'Saved. I am counting hours already.';
-    });
+    document.getElementById('savePlan').addEventListener('click', () => {
+  const d = document.getElementById('datePick').value;
+  const p = document.getElementById('plan').value.trim();
+  const msg = document.getElementById('planMsg');
+
+  if (!d) { msg.textContent = 'Pick a date first'; return; }
+
+  emailjs.send("service_wiw13yk", "template_eq43358", {
+    date: d,
+    plan: p
+  })
+  .then(() => {
+    msg.textContent = "Sent to my inbox 💌";
+  }, () => {
+    msg.textContent = "Oops, something went wrong.";
+  });
+});
     // Load if saved
     (function(){
       const d = localStorage.getItem('simran_date');
